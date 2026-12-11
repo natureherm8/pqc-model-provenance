@@ -1,0 +1,15 @@
+[package]
+name = "pqc-model-provenance"
+version = "0.1.0"
+edition = "2021"
+description = "Post-quantum, shard-aware provenance and integrity for AI model weights"
+license = "MIT"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+
+# To be added as the implementation proceeds (see ROADMAP.md):
+# sha3 = "0.10"                      # Merkle hashing of shards
+# oqs = "0.10"                       # ML-DSA (Dilithium) and SLH-DSA (SPHINCS+) signatures
+# serde = { version = "1", features = ["derive"] }
+# serde_json = "1"                   # manifest serialization
