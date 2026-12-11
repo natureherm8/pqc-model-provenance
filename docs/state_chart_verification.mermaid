@@ -1,0 +1,35 @@
+%%{init: {'theme':'neutral'}}%%
+stateDiagram-v2
+    [*] --> Downloaded: consumer fetches shards and manifest
+    Downloaded --> Hashing: hash each shard with SHA3
+    Hashing --> MerkleBuilt: rebuild tree and derive root
+    MerkleBuilt --> IntegrityCheck: compare root to manifest
+    IntegrityCheck --> Rejected: mismatch, names the bad shard
+    IntegrityCheck --> SignatureCheck: root matches
+    SignatureCheck --> Rejected: invalid or unknown key
+    SignatureCheck --> QuorumCheck: signature valid
+    QuorumCheck --> Rejected: fewer than M of N signers
+    QuorumCheck --> LineageCheck: quorum met
+    LineageCheck --> Proven: canonical re merge matches
+    LineageCheck --> Attested: valid signed claim only
+    LineageCheck --> Evidenced: fingerprint match only
+    LineageCheck --> NoParent: base model, no parent
+    Proven --> Trusted: high assurance
+    Attested --> Trusted: medium assurance
+    Evidenced --> Trusted: low assurance
+    NoParent --> Trusted: integrity and identity only
+    Trusted --> RuntimeAttested: optional TPM quote binds model to machine
+    RuntimeAttested --> [*]
+    Trusted --> [*]
+    Rejected --> [*]
+
+    note right of Downloaded
+        Publish side, done once by the producer
+        hash shards, build the Merkle root
+        collect M of N PQC signatures
+        ML-DSA primary plus SLH-DSA backup
+        write the signed manifest
+    end note
+
+    classDef bad stroke:#c00000,color:#c00000,stroke-width:2px
+    class Rejected bad
